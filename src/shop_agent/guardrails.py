@@ -17,7 +17,7 @@ INJECTION = re.compile(
 )
 CARD = re.compile(r"\b(?:\d[ -]?){15,18}\d\b")
 PRICE = re.compile(r"(\d[\d ]*)\s*(?:сомони|somoni|сом\b|TJS)", re.IGNORECASE)
-LONG_DASH = re.compile(r"\s*[—–]\s*")
+LONG_DASH = re.compile(r"\s*[\u2014\u2013]\s*")
 
 
 class Verdict:
@@ -39,7 +39,7 @@ def prices(text: str) -> set[int]:
 
 def check_output(answer: str, evidence: str) -> Verdict:
     """evidence = all tool results of this turn, joined. Prices in the answer must appear there."""
-    answer = re.sub(r"(\d)\s*[—–]\s*(\d)", r"\1-\2", answer)  # "2–3 дня" -> "2-3 дня"
+    answer = re.sub(r"(\d)\s*[\u2014\u2013]\s*(\d)", r"\1-\2", answer)  # "2(en dash)3 дня" -> "2-3 дня"
     answer = LONG_DASH.sub(", ", answer).strip()
     evidence_numbers = {int(n) for n in re.findall(r"\d+", evidence)}
     invented = prices(answer) - evidence_numbers

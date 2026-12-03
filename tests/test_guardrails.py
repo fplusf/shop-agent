@@ -44,12 +44,12 @@ def test_check_output_ungrounded_price():
 
 
 def test_en_dash_digit_range_becomes_hyphen():
-    v = guardrails.check_output("Доставка займет 2–3 дня", "")
+    v = guardrails.check_output("Доставка займет 2\u20133 дня", "")
     assert v.ok
     assert v.text == "Доставка займет 2-3 дня"
 
 
 def test_long_dash_becomes_comma():
-    v = guardrails.check_output("a — b", "")
+    v = guardrails.check_output("a \u2014 b", "")
     assert v.ok
     assert v.text == "a, b"
