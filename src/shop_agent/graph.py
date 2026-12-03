@@ -83,6 +83,14 @@ SALES_PROMPT = STYLE + (
 )
 
 
+ORDER_NEWS = {
+    "confirmed": " IMPORTANT: the shop just CONFIRMED order #{id}. Reply only with that news in one or two "
+                 "sentences: thank the customer and say a manager will contact them about delivery.",
+    "rejected": " IMPORTANT: the shop just REJECTED order #{id}. Reply only with that news in one or two "
+                "sentences: apologise and say a manager will contact them. Do not call it done or ready.",
+}
+
+
 def _last_human(messages: list[BaseMessage]) -> int:
     return max(i for i, m in enumerate(messages) if isinstance(m, HumanMessage))
 
@@ -131,11 +139,15 @@ def build_graph(models: list[BaseChatModel], tools: list[BaseTool],
             if state.get("steps", 0) >= MAX_STEPS:
                 return Command(goto="handoff", update={"handoff_reason": "max_steps"})
             system = prompt.format(lang=state["language"])
-            if (order := state.get("order")) and order.get("status") in ("confirmed", "rejected"):
-                system += f" The shop has {order['status']} order #{order['order_id']}; tell the customer."
+            update: dict[str, Any] = {"steps": state.get("steps", 0) + 1}
+            order = state.get("order")
+            if order and order.get("status") in ORDER_NEWS and not order.get("told"):
+                # Say the outcome once, and only the outcome: the draft details are already in the chat.
+                system += ORDER_NEWS[order["status"]].format(id=order["order_id"])
+                update["order"] = {**order, "told": True}
             reply = await llm.ainvoke([SystemMessage(system)] + state["messages"])
             goto = f"{name}_tools" if reply.tool_calls else "guard_out"
-            return Command(goto=goto, update={"messages": [reply], "steps": state.get("steps", 0) + 1})
+            return Command(goto=goto, update={**update, "messages": [reply]})
         return node
 
     async def after_sales_tools(state: State) -> Command:

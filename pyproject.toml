@@ -1,7 +1,7 @@
 [project]
 name = "shop-agent"
 version = "0.1.0"
-description = "Add your description here"
+description = "Multi-agent shop assistant: LangGraph, MCP tools, guardrails, human approval, evals, failover across DeepSeek, Groq, Bedrock and Vertex"
 readme = "README.md"
 authors = [
     { name = "fplusf", email = "fplusf@users.noreply.github.com" }
@@ -24,6 +24,9 @@ dependencies = [
     "uvicorn[standard]>=0.55.0",
 ]
 
+[project.scripts]
+shop-mcp = "shop_agent.mcp_server:main"
+
 [build-system]
 requires = ["uv_build>=0.9.27,<0.10.0"]
 build-backend = "uv_build"
@@ -36,3 +39,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
